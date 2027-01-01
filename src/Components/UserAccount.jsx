@@ -1,6 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addBio, deleteUser } from "../Utils/constants";
+import { addBio, deleteUser } from "../Utils/api";
 import { addUserBio } from "../Utils/UserSlice";
 import useGetUserBio from '../Hooks/useGetUserBio';
 import { removeAdmin } from "../Utils/UserSlice";
@@ -8,6 +8,7 @@ import { removeAdmin } from "../Utils/UserSlice";
 export default function UserAccount () {
 
   const bio = useRef( null );
+  const [ error, setError ] = useState( null );
 
   const dispatch = useDispatch();
 
@@ -19,22 +20,31 @@ export default function UserAccount () {
     return blog?.username === username;
   } );
 
-  const totalCount = totalBlogs.length;
+  const totalCount = totalBlogs?.length ?? 0;
 
-  const handleUpdate = () => {
-    if ( !userBio ) {
-      const data = addBio( username, bio?.current?.value );
+  const handleUpdate = async () => {
+    setError( null );
+    try {
+      const data = await addBio( username, bio.current.value );
       if ( data?.username === username ) {
-        dispatch( addUserBio( data?.bio ) );
+        dispatch( addUserBio( data.bio ) );
       }
+    } catch {
+      setError( 'Could not save your bio. Please try again.' );
     }
   };
 
-  const handleDelete = async() => {
-    const data = await deleteUser( username );
-    dispatch( removeAdmin() );
-    console.log( data?.User + ' is deleted' );
-  }
+  const handleDelete = async () => {
+    setError( null );
+    try {
+      const data = await deleteUser( username );
+      if ( data?.status !== 'success' ) throw new Error( 'Delete failed' );
+      localStorage.removeItem( 'Token' );
+      dispatch( removeAdmin() );
+    } catch {
+      setError( 'Could not delete your account. Please try again.' );
+    }
+  };
 
   useGetUserBio();
 
@@ -58,6 +68,7 @@ export default function UserAccount () {
             onClick={handleDelete}
             className="bg-red-600 py-3 px-5 font-medium my-2 text-white rounded-full">Delete</button>
         </div>
+        { error && <p role="alert" className="text-red-600">{ error }</p> }
       </div>
     </div>
   );

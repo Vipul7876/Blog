@@ -10,9 +10,12 @@ the API is checked out in `Blogbackend` and MongoDB is running locally.
 3. Run `npm --prefix Blogbackend start` in one terminal.
 4. Run `npm run dev` in another terminal and open http://localhost:5173.
 
-Vite reads the development API URLs from `.env.development`. To use a different
-API port, set `VITE_API_BASE_URL` in `.env.development.local` to the matching
-origin, such as `http://127.0.0.1:3002`, and restart Vite.
+Vite reads `VITE_API_BASE_URL` from `.env.development` for local development.
+Set the same variable in your shell before starting Vite to use a different API
+port or host.
 
-The local database starts empty. Sign up to write the first post. Production
-builds use the separate `VITE_APP_*` settings supplied at build time.
+The local database starts empty. Sign up to write the first post.
+
+Set `VITE_API_BASE_URL` to the API's public URL in the Netlify build environment
+before deploying the frontend. The client defines the route paths in
+`src/Utils/api.js`. You can remove the old per-route `VITE_APP_*` variables.

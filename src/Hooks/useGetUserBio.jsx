@@ -1,26 +1,25 @@
-import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect } from 'react';
 import { addUserBio } from '../Utils/UserSlice';
+import { getUserBio } from '../Utils/api';
 
 export default function useGetUserBio () {
   const dispatch = useDispatch();
   const Bio = useSelector( ( store ) => store?.user?.userBio );
   const username = useSelector( ( store ) => store?.user?.User );
 
-  const getData = async () => {
-    try {
-      const result = await axios.post( import.meta.env.VITE_APP_UPDATEBIO ,{ username } );
-        const data = result?.data;
-        dispatch( addUserBio( data?.bio ) );
-    } catch ( error ) {
-      console.error( "Error fetching user Bio", error );
-    }
-  };
-
   useEffect( () => {
-    if ( !Bio && username ) {
-      getData();
-    }
-  }, [ Bio ] );
+    if ( Bio || !username ) return;
+
+    const controller = new AbortController();
+    getUserBio( username, controller.signal ).then( data => {
+      if ( !controller.signal.aborted && typeof data?.bio === 'string' ) {
+        dispatch( addUserBio( data.bio ) );
+      }
+    } ).catch( error => {
+      if ( !controller.signal.aborted ) console.error( 'Error fetching user bio:', error.message );
+    } );
+
+    return () => controller.abort();
+  }, [ Bio, dispatch, username ] );
 }

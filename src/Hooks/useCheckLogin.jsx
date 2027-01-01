@@ -1,7 +1,7 @@
-import axios from "axios";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { addUser } from "../Utils/UserSlice";
+import { getSession } from "../Utils/api";
 
 export default function useCheckLogin () {
   const dispatch = useDispatch();
@@ -11,10 +11,7 @@ export default function useCheckLogin () {
     if ( !token ) return;
 
     const controller = new AbortController();
-    axios.post( import.meta.env.VITE_APP_LOGININFO, {}, {
-      headers: { Authorization: token },
-      signal: controller.signal,
-    } ).then( ( { data } ) => {
+    getSession( token, controller.signal ).then( data => {
       if ( localStorage.getItem( 'Token' ) !== token ) return;
       if ( data?.status === 'success' ) {
         dispatch( addUser( data.User.username ) );

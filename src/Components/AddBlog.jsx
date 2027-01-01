@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { addBlog, updateUserBlog } from "../Utils/constants";
+import { addBlog } from "../Utils/api";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { removeBlogs, removeUserBlogs } from "../Utils/BlogSlice";
@@ -52,7 +52,12 @@ export default function AddBlog () {
     }
 
     try {
-      const data = await addBlog( username, title?.current?.value, blogValue, description?.current?.value );
+      const data = await addBlog( {
+        username,
+        title: title.current.value,
+        blog: blogValue,
+        description: description.current.value,
+      } );
       if ( data.status == 'success' ) {
         setShowspinner( ( prev ) => !prev );
         dispatch( removeBlogs() );

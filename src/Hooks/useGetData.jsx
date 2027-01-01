@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { addBlogs } from '../Utils/BlogSlice';
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { getBlogs } from '../Utils/api';
 
 export default function useGetData () {
 
@@ -14,10 +14,7 @@ export default function useGetData () {
     if ( data || failed ) return;
 
     const controller = new AbortController();
-    axios.get( import.meta.env.VITE_APP_GETDATA, {
-      signal: controller.signal,
-      timeout: 10000,
-    } ).then( ( { data: blogs } ) => {
+    getBlogs( controller.signal ).then( blogs => {
       if ( !Array.isArray( blogs ) ) throw new Error( 'Invalid blog feed' );
       dispatch( addBlogs( blogs ) );
     } ).catch( () => {

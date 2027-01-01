@@ -3,7 +3,7 @@ import useUsersList from '../../Hooks/useUsersList';
 import UserCard from './UserCard';
 import Modal from '../Modal';
 import { useState } from 'react';
-import { deleteUser } from '../../Utils/constants';
+import { deleteUser } from '../../Utils/api';
 import { removeUsers } from '../../Utils/AdminSlice';
 
 export default function User_List () {
@@ -16,12 +16,14 @@ export default function User_List () {
   const List = useSelector( store => store?.admin?.allUsers );
 
   const handleDelete = async () => {
-    const data = await deleteUser( userName );
-    if ( data?.status === 'success' ) {
-      setShowModal( !showModal );
-      dispatch( removeUsers() );
-    } else {
-     console.warn('User can not be Deleted!')
+    try {
+      const data = await deleteUser( userName );
+      if ( data?.status === 'success' ) {
+        setShowModal( false );
+        dispatch( removeUsers() );
+      }
+    } catch ( error ) {
+      console.warn( 'Could not delete the user:', error.message );
     }
   };
 

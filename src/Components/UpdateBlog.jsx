@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { removeBlogs, removeUserBlogs } from "../Utils/BlogSlice";
-import { updateUserBlog } from "../Utils/constants";
+import { updateUserBlog } from "../Utils/api";
 
 export default function UpdateBlog () {
 
@@ -75,7 +75,7 @@ export default function UpdateBlog () {
     }
 
     try {
-      const data = await updateUserBlog( blogId, username, title, blog, description );
+      const data = await updateUserBlog( { blogId, username, title, blog, description } );
       if ( data.status == 'success' ) {
         setShowspinner( ( prev ) => !prev );
         dispatch( removeBlogs() );

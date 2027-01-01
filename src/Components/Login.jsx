@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { login, validate, Signup } from '../Utils/constants';
+import { useDispatch } from 'react-redux';
+import { login, signUp } from '../Utils/api';
+import { validate } from '../Utils/validate';
 import { addUser, addUserBio, removeAdmin } from '../Utils/UserSlice';
 import { FadeLoader } from 'react-spinners';
 
@@ -22,49 +23,33 @@ export default function Login () {
 
   const handlesubmit = async ( e ) => {
     e.preventDefault();
-    setShowspinner( ( prev ) => !prev );
 
+    const credentials = { username: name.current.value, password: password.current.value };
+    const validationError = validate( credentials.username, credentials.password,
+      confPassword.current?.value, signup ? 'signup' : undefined );
+    setErr( validationError );
+    if ( validationError ) return;
 
-    if ( signup ) {
-      const msg = validate( name?.current?.value, password?.current?.value, confPassword?.current?.value, 'signup' );
-      setErr( msg );
-      if ( msg ) {
-        setShowspinner( ( prev ) => !prev );
+    const errorMessage = signup ? 'Could not create your account.' : 'Could not log in.';
+    setShowspinner( true );
+    try {
+      const { user, token } = await ( signup ? signUp( credentials ) : login( credentials ) );
+      if ( !user?.username || !token ) {
+        setErr( errorMessage );
         return;
       }
-        const data = await Signup( name?.current?.value, password?.current?.value );
 
-      if ( data?.status == 'success' ) {
-        setShowspinner( ( prev ) => !prev );
-        dispatch( removeAdmin() );
-        dispatch( addUser( name?.current?.value ) );
-        dispatch( addUserBio( data?.User?.bio ) );
-        navigate( '/' );
-      } else {
-        setShowspinner( ( prev ) => !prev );
-        setErr( data );
-      }
-    }
-    else {
-      const msg = validate( name?.current?.value, password?.current?.value, confPassword?.current?.value );
-      setErr( msg );
-      if ( msg ) {     
-        setShowspinner( ( prev ) => !prev );
-        return
-      }
-      const data = await login( name?.current?.value, password?.current?.value );
-
-      if ( data?.status == 'success' ) {
-        setShowspinner( ( prev ) => !prev );
-        dispatch( removeAdmin() );
-        dispatch( addUser( name?.current?.value ) );
-        dispatch( addUserBio( data?.User?.bio  ) );
-        navigate( '/' );
-      } else {
-        setShowspinner( ( prev ) => !prev );
-        setErr( data );
-      }
-
+      localStorage.setItem( 'Token', token );
+      dispatch( removeAdmin() );
+      dispatch( addUser( user.username ) );
+      dispatch( addUserBio( user.bio ) );
+      navigate( '/' );
+    } catch ( error ) {
+      const invalidCredentials = !signup && [ 400, 401 ].includes( error.response?.status );
+      const serverMessage = error.response?.data?.message;
+      setErr( invalidCredentials ? 'Invalid credentials.' : ( serverMessage || errorMessage ) );
+    } finally {
+      setShowspinner( false );
     }
   };
 

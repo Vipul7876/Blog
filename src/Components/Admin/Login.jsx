@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { addAdmin } from '../../Utils/UserSlice';
-import axios from "axios";
+import { adminLogin } from "../../Utils/api";
 import { FadeLoader } from "react-spinners";
 
 export default function Login () {
@@ -21,23 +21,24 @@ export default function Login () {
 
   const handlesubmit = async ( e ) => {
     e.preventDefault();
-    setShowspinner( ( prev ) => !prev );
+    setShowspinner( true );
+    setErr( null );
 
     const username = name?.current?.value;
     const password = pass?.current?.value;
     try {
-      const result = await axios.post( import.meta.env.VITE_APP_ADMINLOGIN, { username, password } );
-      const data = await result?.data;
-      if ( data?.status == 'success' ) {
-        setShowspinner( ( prev ) => !prev );
-        dispatch( addAdmin( name?.current?.value ) );
+      const data = await adminLogin( { username, password } );
+      if ( data?.status === 'success' ) {
+        dispatch( addAdmin( data.User.username ) );
         navigate( '/' );
       } else {
-        setShowspinner( ( prev ) => !prev );
+        setErr( 'Could not log in.' );
       }
     } catch ( error ) {
-      setShowspinner( ( prev ) => !prev );
-      setErr( error );
+      const invalidCredentials = [ 400, 401 ].includes( error.response?.status );
+      setErr( invalidCredentials ? 'Invalid credentials.' : 'Could not log in.' );
+    } finally {
+      setShowspinner( false );
     }
   };
 

@@ -1,28 +1,23 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { addUsers } from '../Utils/AdminSlice';
 import { useEffect } from 'react';
-import axios from 'axios';
+import { getUsers } from '../Utils/api';
 
-export default function useUserBlogs () {
+export default function useUsersList () {
   const dispatch = useDispatch();
   const data = useSelector( ( store ) => store?.admin?.allUsers );
   const isAdmin = useSelector( ( store ) => store?.user?.isAdmin );
 
-  const getData = async () => {
-    try {
-      if ( isAdmin ) {
-        const result = await axios.get( import.meta.env.VITE_APP_USERSLIST );
-        const data = result?.data;
-        dispatch( addUsers( data ) );
-      }
-    } catch ( error ) {
-      console.error( "Error fetching user blogs:", error );
-    }
-  };
-
   useEffect( () => {
-    if ( !data && isAdmin ) {
-      getData();
-    }
-  }, [ data ] );
+    if ( data || !isAdmin ) return;
+
+    const controller = new AbortController();
+    getUsers( controller.signal ).then( users => {
+      if ( !controller.signal.aborted ) dispatch( addUsers( users ) );
+    } ).catch( error => {
+      if ( !controller.signal.aborted ) console.error( 'Error fetching users:', error.message );
+    } );
+
+    return () => controller.abort();
+  }, [ data, dispatch, isAdmin ] );
 }

@@ -16,9 +16,7 @@ export default function Navbar () {
 
   const [ showSearch, setShowSearch ] = useState( false );
   const [ showMenu, setShowMenu ] = useState( false );
-  const [ clickedId, setClickedId ] = useState( null );
-  const [ searchedText, setSearchedText ] = useState( null );
-  const [ searchedResults, setSearchedResults ] = useState( null );
+  const [ searchedText, setSearchedText ] = useState( '' );
   const [ showHam, setShowHam ] = useState( 'hidden' );
 
 
@@ -29,9 +27,10 @@ export default function Navbar () {
   const User = useSelector( store => store?.user?.User )?.split( ' ' );
   const allblogs = useSelector( store => store?.blogs?.allBlogs );
 
-  function searchWordInTitle ( arr, word ) {
-    return arr?.filter( item => item?.title?.toLowerCase().includes( word.toLowerCase() ) );
-  }
+  const query = searchedText.trim().toLowerCase();
+  const searchedResults = showSearch && query
+    ? allblogs?.filter( item => item?.title?.toLowerCase().includes( query ) )
+    : [];
 
   const handlogout = () => {
     localStorage.removeItem( 'Token' );
@@ -48,25 +47,15 @@ export default function Navbar () {
     setShowHam( 'hidden' );
   };
 
-  const handleSearch = () => {
-    setShowSearch( !showSearch );
-    const result = searchWordInTitle( allblogs, searchedText );
-    setSearchedResults( result );
-    setSearchedText( null );
+  const openBlog = ( id ) => {
+    setShowSearch( false );
+    navigate( `/blog/${ id }` );
   };
 
   const handlelogin = () => {
     navigate( '/login' );
     setShowHam( 'hidden' );
   };
-
-  useEffect( () => {
-    if ( clickedId !== null ) {
-      setShowSearch( !showSearch );
-      navigate( `/blog/${ clickedId }` );
-      setClickedId( null );
-    }
-  }, [ clickedId ] );
 
   useEffect( () => {
     if ( showHam === 'block' ) {
@@ -99,15 +88,17 @@ export default function Navbar () {
           type="text"
           placeholder="Search" />
         <button
-          onClick={ handleSearch }
+          aria-label="Search posts"
+          onClick={ () => setShowSearch( !showSearch && Boolean( query ) ) }
           className="rounded-full p-2 absolute right-0 z-20">
           <IoSearch size={ `1.4rem` } />
         </button>
-        <div className={ `absolute w-full z-10 bg-white pt-12 top-0 rounded-tr-3xl rounded-tl-3xl  ${ showSearch ? '' : 'hidden' } ` }>
+        <div className={ `absolute w-full z-10 bg-white pt-12 top-0 rounded-tr-3xl rounded-tl-3xl  ${ showSearch && query ? '' : 'hidden' } ` }>
           <div className="max-h-[16rem] overflow-y-scroll" >
             { searchedResults?.map( ( blog ) => {
-              return <SearchCards key={ blog?.blogId } blog={ blog } event={ ( e ) => setClickedId( e ) } />;
+              return <SearchCards key={ blog?.blogId } blog={ blog } event={ openBlog } />;
             } ) }
+            { searchedResults?.length === 0 && <p className="px-3 py-2">No matching posts</p> }
           </div>
         </div>
       </div>

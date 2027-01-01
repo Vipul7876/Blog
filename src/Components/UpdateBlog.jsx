@@ -1,6 +1,6 @@
-import ReactQuill from "react-quill";
+import ReactQuill from "react-quill-new";
 import { FadeLoader } from "react-spinners";
-import 'react-quill/dist/quill.snow.css';
+import 'react-quill-new/dist/quill.snow.css';
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
@@ -34,10 +34,10 @@ export default function UpdateBlog () {
       if ( blog?.blogId == id ) return blog;
     } );
     if ( thisItemData ) {
-      setTitle( thisItemData[0].title );
-      setDescription( thisItemData[0].description );
-      setBlog( thisItemData[0].blog );
-      setBlogUsername( thisItemData[0].username );
+      setTitle( thisItemData[ 0 ].title );
+      setDescription( thisItemData[ 0 ].description );
+      setBlog( thisItemData[ 0 ].blog );
+      setBlogUsername( thisItemData[ 0 ].username );
       setBlogId( id );
 
     }
